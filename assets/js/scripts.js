@@ -5,7 +5,7 @@ const DEFAULT_ORDERS = [
         id: 1001,
         customer: "Aditya Thakre",
         items: [
-            { name: "Kadai Paneer", price: 280, quantity: 1 },
+            { name: "Kadai Paneer", price: 279, quantity: 1 },
             { name: "Gulab Jamun", price: 150, quantity: 1 }
         ],
         total: 480,
@@ -16,9 +16,9 @@ const DEFAULT_ORDERS = [
         id: 1002,
         customer: "Sandeep Kumar",
         items: [
-            { name: "Butter Paneer Masala", price: 280, quantity: 1 },
-            { name: "Vegetable Biryani", price: 220, quantity: 1 },
-            { name: "Lassi", price: 120, quantity: 1 }
+            { name: "Butter Paneer Masala", price: 279, quantity: 1 },
+            { name: "rice", price: 60, quantity: 1 },
+            { name: "matar paneer", price: 269, quantity: 1 }
         ],
         total: 620,
         status: "preparing",
