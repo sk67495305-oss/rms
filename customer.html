@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Customer View</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils logo"></i>SpiceCraft - Customer View</h1>
+        </header>
+
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="builder.html">Menu Builder</a>
+            <a href="customer.html" class="active">Customer View</a>
+            <a href="orders.html">Order Management</a>
+            <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="section card">
+            <h2 class="section-title"><i class="fas fa-utensils"></i> Customer View - Order Online</h2>
+            <div class="customer-view">
+                <div class="menu-display">
+                    <h3>Today's Specials</h3>
+                    <!-- Categories and dishes copied from main.html -->
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-fire"></i> Main Courses</h4>
+                        <div class="customer-dish" data-id="1">
+                            <img src="https://www.indianhealthyrecipes.com/wp-content/uploads/2014/11/paneer-butter-masala-recipe-2.jpg" alt="Butter Paneer Masala">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Butter Paneer Masala</div>
+                                <div class="customer-dish-price">₹280</div>
+                                <p>Tender chicken cooked in a rich, creamy tomato and butter sauce with aromatic spices.</p>
+                                <button class="add-to-cart" data-id="1"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                        <div class="customer-dish" data-id="2">
+                            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Paneer Tikka">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Paneer Tikka Masala</div>
+                                <div class="customer-dish-price">₹280</div>
+                                <p>Grilled cottage cheese cubes in a spicy, flavorful tomato gravy with cream and spices.</p>
+                                <button class="add-to-cart" data-id="2"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- other categories... -->
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-ice-cream"></i> Desserts</h4>
+                        <div class="customer-dish" data-id="6">
+                            <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Gulab Jamun">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Gulab Jamun</div>
+                                <div class="customer-dish-price">₹150</div>
+                                <p>Soft, spongy milk dumplings soaked in sweet rose-flavored syrup, served warm.</p>
+                                <button class="add-to-cart" data-id="6"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="order-summary">
+                    <div class="order-header">
+                        <h3>Your Order</h3>
+                        <button class="clear-cart" id="clear-cart">Clear All</button>
+                    </div>
+                    <div id="order-items">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>Your order is empty</p>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span>Total:</span>
+                        <span id="order-total">₹0</span>
+                    </div>
+                    <button class="checkout-btn" id="checkout-btn"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Item added to cart!</span>
+    </div>
+
+    <script src="assets/js/scripts.js"></script>
+    <script>
+        // Customer page ordering logic
+        let cart = [];
+        const orderItems = document.getElementById('order-items');
+        const orderTotal = document.getElementById('order-total');
+
+        function updateOrderSummary() {
+            orderItems.innerHTML = '';
+            if (cart.length === 0) {
+                orderItems.innerHTML = `<div class="empty-state"><i class="fas fa-shopping-cart"></i><p>Your order is empty</p></div>`;
+                orderTotal.textContent = '₹0';
+                return;
+            }
+            let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity; total += itemTotal;
+                const orderItem = document.createElement('div'); orderItem.className = 'order-item';
+                orderItem.innerHTML = `
+                    <div>
+                        <div>${item.name}</div>
+                        <div>₹${item.price} × ${item.quantity}</div>
+                    </div>
+                    <div class="item-controls">
+                        <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        <div>₹${itemTotal}</div>
+                    </div>
+                `;
+                orderItems.appendChild(orderItem);
+            });
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => btn.addEventListener('click', function() {
+                const id = this.dataset.id; const item = cart.find(i => i.id === id);
+                if (item.quantity > 1) item.quantity -= 1; else cart = cart.filter(i => i.id !== id);
+                updateOrderSummary();
+            }));
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => btn.addEventListener('click', function() {
+                const id = this.dataset.id; const item = cart.find(i => i.id === id); item.quantity += 1; updateOrderSummary();
+            }));
+            orderTotal.textContent = `₹${total}`;
+        }
+
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const dishId = button.dataset.id;
+                const dishElement = document.querySelector(`.customer-dish[data-id="${dishId}"]`);
+                const dishName = dishElement.querySelector('.customer-dish-name').textContent;
+                const dishPrice = parseInt(dishElement.querySelector('.customer-dish-price').textContent.replace('₹',''));
+                const existingItem = cart.find(item => item.id === dishId);
+                if (existingItem) existingItem.quantity += 1; else cart.push({ id: dishId, name: dishName, price: dishPrice, quantity: 1 });
+                updateOrderSummary();
+                spicecraft.showNotification(`${dishName} added to cart!`);
+            });
+        });
+
+        document.getElementById('clear-cart').addEventListener('click', () => { cart = []; updateOrderSummary(); spicecraft.showNotification('Cart cleared!'); });
+
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            if (cart.length === 0) { spicecraft.showNotification('Your cart is empty!', 'error'); return; }
+            const newOrder = { id: Math.floor(1000 + Math.random() * 9000), customer: 'Walk-in Customer', items: [...cart], total: cart.reduce((s,i)=>s+(i.price*i.quantity),0), status:'pending', time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+            // Persist via API
+            spicecraft.addOrder(newOrder);
+            spicecraft.showNotification('Order placed successfully!'); cart = []; updateOrderSummary();
+            window.location.href = 'orders.html';
+        });
+    </script>
+</body>
+</html>

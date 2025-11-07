@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Menu Builder</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils logo"></i>SpiceCraft - Digital Menu Builder</h1>
+        </header>
+
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="builder.html" class="active">Menu Builder</a>
+            <a href="customer.html">Customer View</a>
+            <a href="orders.html">Order Management</a>
+            <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="section card">
+            <h2 class="section-title"><i class="fas fa-pencil-alt"></i>Build Your Digital Menu</h2>
+            <div class="builder-container">
+                <div class="dish-palette">
+                    <div class="palette-header">
+                        <h3>Available Dishes</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="dish-search" placeholder="Search dishes...">
+                        </div>
+                    </div>
+                    <div class="category-filter">
+                        <button class="category-btn active" data-category="all">All</button>
+                        <button class="category-btn" data-category="main">Main Course</button>
+                        <button class="category-btn" data-category="starter">Starters</button>
+                        <button class="category-btn" data-category="bread">Breads</button>
+                        <button class="category-btn" data-category="rice">Rice Dishes</button>
+                        <button class="category-btn" data-category="dessert">Desserts</button>
+                        <button class="category-btn" data-category="drink">Beverages</button>
+                    </div>
+                    <div class="dish-list"></div>
+                </div>
+
+                <div class="menu-section">
+                    <h3>Your Menu Canvas</h3>
+                    <div class="menu-canvas" id="menu-canvas">
+                        <div class="empty-state">
+                            <i class="fas fa-arrow-left"></i>
+                            <p>Drag dishes here to build your menu</p>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:12px;">
+                        <button id="process-menu" class="checkout-btn" style="display:none;"><i class="fas fa-cogs"></i> Process Menu</button>
+                    </div>
+
+                    <div class="qr-section">
+                        <h3><i class="fas fa-qrcode"></i> QR Code for Your Digital Menu</h3>
+                        <div id="qrcode"></div>
+                        <p>Scan this QR code to view the menu on mobile devices</p>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <button class="checkout-btn" id="download-qr"><i class="fas fa-download"></i> Download PNG</button>
+                            <button id="download-svg" class="btn-ghost"><i class="fas fa-file-code"></i> Export SVG</button>
+                            <button id="copy-url" class="btn-ghost"><i class="fas fa-link"></i> Copy URL</button>
+                            <a id="qr-scan-link" class="btn-ghost" href="scanner.html"><i class="fas fa-camera"></i> Scan QR (demo)</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Item added to cart!</span>
+    </div>
+
+    <script src="assets/js/scripts.js"></script>
+    <script>
+        // Page-specific behavior (drag & drop, search, category filter, QR)
+
+        // Render dishes dynamically from the shared dishes JSON
+        function bindDishDragHandlers() {
+            document.querySelectorAll('.dish-item').forEach(item => {
+                if (item._bound) return;
+                item.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', item.dataset.id);
+                    setTimeout(() => item.style.opacity = '0.4', 0);
+                });
+                item.addEventListener('dragend', () => item.style.opacity = '1');
+                item._bound = true;
+            });
+        }
+
+        function renderDishes() {
+            const list = document.querySelector('.dish-list'); if (!list) return;
+            list.innerHTML = '';
+            const dishes = Object.values(window.spicecraft?.dishData || {}).sort((a,b) => (a.id||0) - (b.id||0));
+            dishes.forEach(d => {
+                const item = document.createElement('div');
+                item.className = 'dish-item';
+                item.setAttribute('draggable','true');
+                item.dataset.id = d.id;
+                item.dataset.category = d.category || 'all';
+                item.innerHTML = `
+                    <img src="${d.image || ''}" class="dish-image" alt="${d.name}">
+                    <div class="dish-name"><span class="veg-indicator">${d.veg ? '🌿' : ''}</span>${d.name}</div>
+                    <div class="dish-desc">${d.desc || ''}</div>
+                    <div class="dish-price">₹${d.price}</div>
+                `;
+                list.appendChild(item);
+            });
+            bindDishDragHandlers();
+        }
+
+        document.addEventListener('spicecraft:dishesLoaded', renderDishes);
+        // If dishes already loaded (cache), render immediately
+        if (window.spicecraft && Object.keys(window.spicecraft.dishData || {}).length) renderDishes();
+        document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+
+        // Search
+        const dishSearch = document.getElementById('dish-search');
+        if (dishSearch) {
+            dishSearch.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                document.querySelectorAll('.dish-item').forEach(item => {
+                    const dishName = item.querySelector('.dish-name').textContent.toLowerCase();
+                    item.style.display = dishName.includes(searchTerm) ? 'block' : 'none';
+                });
+            });
+        }
+
+        // Category filter
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                const category = this.dataset.category;
+                document.querySelectorAll('.dish-item').forEach(item => {
+                    item.style.display = (category === 'all' || item.dataset.category === category) ? 'block' : 'none';
+                });
+            });
+        });
+
+        // Drag and drop
+        const menuCanvas = document.getElementById('menu-canvas');
+        // dish items are bound dynamically when dishes are rendered (bindDishDragHandlers)
+
+        menuCanvas.addEventListener('dragover', (e) => { e.preventDefault(); menuCanvas.classList.add('drag-over'); });
+        menuCanvas.addEventListener('dragleave', () => menuCanvas.classList.remove('drag-over'));
+        menuCanvas.addEventListener('drop', (e) => {
+            e.preventDefault(); menuCanvas.classList.remove('drag-over');
+            const dishId = e.dataTransfer.getData('text/plain');
+            const dishItem = document.querySelector(`.dish-item[data-id="${dishId}"]`);
+            if (dishItem && !document.querySelector(`.canvas-item[data-id="${dishId}"]`)) {
+                const canvasItem = document.createElement('div');
+                canvasItem.className = 'canvas-item';
+                canvasItem.dataset.id = dishId;
+                canvasItem.innerHTML = `\n                    <img src="${dishItem.querySelector('img').src}" alt="${dishItem.querySelector('.dish-name').textContent}">\n                    <div class="canvas-item-info">\n                        <div class="dish-name">${dishItem.querySelector('.dish-name').textContent}</div>\n                        <div class="dish-price">${dishItem.querySelector('.dish-price').textContent}</div>\n                    </div>\n                    <button class="remove-btn">×</button>\n                `;
+                const emptyState = menuCanvas.querySelector('.empty-state'); if (emptyState) emptyState.remove();
+                menuCanvas.appendChild(canvasItem);
+                canvasItem.querySelector('.remove-btn').addEventListener('click', () => {
+                    canvasItem.remove();
+                    if (menuCanvas.children.length === 0) {
+                        const emptyState = document.createElement('div');
+                        emptyState.className = 'empty-state';
+                        emptyState.innerHTML = '<i class="fas fa-arrow-left"></i><p>Drag dishes here to build your menu</p>';
+                        menuCanvas.appendChild(emptyState);
+                    }
+                });
+                		generateQRCode();
+
+                		// Show the process button once there's at least one item on the canvas
+                		const processBtn = document.getElementById('process-menu');
+                		if (processBtn) processBtn.style.display = 'inline-block';
+            }
+        });
+
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode'); if (!qrContainer) return;
+            qrContainer.innerHTML = '';
+            // Generate an absolute URL to the customer menu so phones open it correctly
+            const menuUrl = new URL('customer.html', window.location.href).href;
+            QRCode.toCanvas(qrContainer, menuUrl, { width:200, margin:2, color:{ dark:'#2c3e50', light:'#ffffff' } }, function(error) { if (error) console.error(error); });
+            // show demo scan link
+            const scanLink = document.getElementById('qr-scan-link');
+            if (scanLink) {
+                scanLink.href = 'scanner.html';
+            }
+        }
+
+        document.getElementById('download-qr')?.addEventListener('click', function() {
+            const canvas = document.querySelector('#qrcode canvas'); if (!canvas) return;
+            const link = document.createElement('a'); link.download = 'spicecraft-menu-qr.png'; link.href = canvas.toDataURL('image/png'); link.click();
+        });
+
+        // Process menu button: regenerate QR and give a visible confirmation
+        document.getElementById('process-menu')?.addEventListener('click', function() {
+            spicecraft.showNotification('Menu processed — QR updated');
+            generateQRCode();
+        });
+
+        document.getElementById('download-svg')?.addEventListener('click', function() {
+            const menuUrl = new URL('customer.html', window.location.href).href;
+            // generate SVG with the QRCode library (callback style)
+            QRCode.toString(menuUrl, { type: 'svg', color: { dark: '#2c3e50', light: '#ffffff' } }, function (err, svgString) {
+                if (err) {
+                    console.error('SVG generation error', err);
+                    spicecraft.showNotification('SVG generation failed', 'error');
+                    return;
+                }
+
+                // Ensure SVG namespace exists (some builds omit xmlns)
+                if (svgString && svgString.indexOf('xmlns="http://www.w3.org/2000/svg"') === -1) {
+                    svgString = svgString.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ');
+                }
+
+                try {
+                    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'spicecraft-menu-qr.svg';
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1500);
+                    spicecraft.showNotification('SVG downloaded');
+                } catch (ex) {
+                    console.error('SVG download error', ex);
+                    spicecraft.showNotification('SVG download failed', 'error');
+                }
+            });
+        });
+
+        document.getElementById('copy-url')?.addEventListener('click', function() {
+            const menuUrl = new URL('customer.html', window.location.href).href;
+            navigator.clipboard?.writeText(menuUrl).then(() => {
+                spicecraft.showNotification('Menu URL copied to clipboard');
+            }).catch(() => {
+                spicecraft.showNotification('Copy failed', 'error');
+            });
+        });
+
+        window.addEventListener('load', generateQRCode);
+    </script>
+</body>
+</html>

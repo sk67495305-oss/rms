@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Digital Menu Builder</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #d35400;
+            --secondary: #e67e22;
+            --accent: #c0392b;
+            --light: #fef9e7;
+            --dark: #2c3e50;
+            --success: #27ae60;
+            --spice: #e74c3c;
+            --gold: #f39c12;
+            --herb: #2ecc71;
+            --turmeric: #f1c40f;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #fef9e7 0%, #fdebd0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 20px rgba(211, 84, 0, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            position: relative;
+        }
+        
+        .subtitle {
+            font-size: 1.3rem;
+            opacity: 0.9;
+            position: relative;
+        }
+        
+        .logo {
+            font-size: 2.5rem;
+            margin-right: 10px;
+            color: var(--turmeric);
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tab i {
+            margin-right: 8px;
+        }
+        
+        .tab.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(211, 84, 0, 0.3);
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: var(--light);
+            transform: translateY(-2px);
+        }
+        
+        .tab::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 4px;
+            background: var(--turmeric);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        
+        .tab.active::after {
+            width: 80%;
+        }
+        
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+            transform: translateY(0);
+            opacity: 1;
+            animation: fadeInUp 0.5s ease;
+        }
+        
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .section-title {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+            color: var(--turmeric);
+        }
+        
+        .builder-container {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2.5rem;
+        }
+        
+        .dish-palette {
+            background: var(--light);
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        
+        .palette-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .search-box {
+            position: relative;
+            width: 70%;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 2.5rem;
+            border: 1px solid #ddd;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.2);
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+        }
+        
+        .category-filter {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .category-btn {
+            padding: 0.5rem 1rem;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+        
+        .category-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .dish-item {
+            background: white;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border-radius: 12px;
+            cursor: grab;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .dish-item::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: var(--turmeric);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .dish-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dish-item:hover::before {
+            transform: scaleY(1);
+        }
+        
+        .dish-item:active {
+            cursor: grabbing;
+        }
+        
+        .dish-image {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+        
+        .dish-item:hover .dish-image {
+            transform: scale(1.05);
+        }
+        
+        .dish-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-size: 1.1rem;
+        }
+        
+        .dish-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        
+        .dish-price {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+        
+        .veg-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--herb);
+            margin-right: 5px;
+        }
+        
+        .menu-canvas {
+            min-height: 500px;
+            background: white;
+            border: 2px dashed #ddd;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .menu-canvas.drag-over {
+            border-color: var(--secondary);
+            background-color: rgba(230, 126, 34, 0.05);
+        }
+        
+        .canvas-item {
+            background: white;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            display: flex;
+            align-items: center;
+            position: relative;
+            transition: all 0.3s ease;
+            animation: slideIn 0.4s ease;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .canvas-item:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .canvas-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 1.2rem;
+        }
+        
+        .canvas-item-info {
+            flex: 1;
+        }
+        
+        .remove-btn {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: #a93226;
+            transform: rotate(90deg);
+        }
+        
+        .qr-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 2.5rem;
+            padding-top: 2.5rem;
+            border-top: 2px solid var(--light);
+        }
+        
+        #qrcode {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        #qrcode:hover {
+            transform: scale(1.05);
+        }
+        
+        .customer-view {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2.5rem;
+        }
+        
+        .menu-display {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            max-height: 700px;
+            overflow-y: auto;
+        }
+        
+        .menu-category {
+            margin-bottom: 2.5rem;
+        }
+        
+        .category-title {
+            font-size: 1.6rem;
+            color: var(--primary);
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 3px solid var(--light);
+            display: flex;
+            align-items: center;
+        }
+        
+        .category-title i {
+            margin-right: 10px;
+            color: var(--turmeric);
+        }
+        
+        .customer-dish {
+            display: flex;
+            margin-bottom: 1.5rem;
+            padding: 1.2rem;
+            border-radius: 12px;
+            background: var(--light);
+            transition: all 0.3s ease;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .customer-dish:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .customer-dish img {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-right: 1.2rem;
+        }
+        
+        .customer-dish-info {
+            flex: 1;
+        }
+        
+        .customer-dish-name {
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+            font-size: 1.2rem;
+        }
+        
+        .customer-dish-price {
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .add-to-cart {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .add-to-cart:hover {
+            background: #219653;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+        }
+        
+        .add-to-cart:active {
+            transform: translateY(0);
+        }
+        
+        .order-summary {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+            max-height: 700px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .clear-cart {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-cart:hover {
+            background: #a93226;
+        }
+        
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--light);
+            animation: slideIn 0.3s ease;
+        }
+        
+        .order-item:last-child {
+            border-bottom: none;
+        }
+        
+        .item-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .quantity-btn {
+            background: var(--light);
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+        }
+        
+        .quantity-btn:hover {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .order-total {
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 3px solid var(--light);
+            font-weight: 700;
+            font-size: 1.3rem;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .checkout-btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1.2rem;
+            width: 100%;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 1.5rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .checkout-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(211, 84, 0, 0.3);
+        }
+        
+        .checkout-btn:active {
+            transform: translateY(0);
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #7f8c8d;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: #bdc3c7;
+        }
+        
+        .orders-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        .order-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .order-card-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .order-status {
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-preparing {
+            background: #cce7ff;
+            color: #004085;
+        }
+        
+        .status-ready {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .order-items-list {
+            margin-bottom: 1rem;
+        }
+        
+        .order-item-small {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .order-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 0.5rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+        
+        .accept-btn {
+            background: var(--success);
+            color: white;
+        }
+        
+        .reject-btn {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .complete-btn {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .floating-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--success);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(150%);
+            transition: transform 0.5s ease;
+            z-index: 1000;
+        }
+        
+        .floating-notification.show {
+            transform: translateX(0);
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 1024px) {
+            .builder-container, .customer-view {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .tab-content {
+                padding: 1.5rem;
+            }
+            
+            .customer-dish {
+                flex-direction: column;
+            }
+            
+            .customer-dish img {
+                width: 100%;
+                height: 180px;
+                margin-right: 0;
+                margin-bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils logo"></i>SpiceCraft - Digital Menu Builder</h1>
+            <p class="subtitle">Create stunning digital menus for Indian restaurants • Drag & drop interface • QR code generation • Real-time ordering</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="builder"><i class="fas fa-palette"></i>Menu Builder</div>
+            <div class="tab" data-tab="customer"><i class="fas fa-eye"></i>Customer View</div>
+            <div class="tab" data-tab="orders"><i class="fas fa-clipboard-list"></i>Order Management</div>
+            <div class="tab" data-tab="analytics"><i class="fas fa-chart-bar"></i>Analytics</div>
+        </div>
+        
+        <div class="tab-content active" id="builder">
+            <h2 class="section-title"><i class="fas fa-pencil-alt"></i>Build Your Digital Menu</h2>
+            
+            <div class="builder-container">
+                <div class="dish-palette">
+                    <div class="palette-header">
+                        <h3>Available Dishes</h3>
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="dish-search" placeholder="Search dishes...">
+                        </div>
+                    </div>
+                    
+                    <div class="category-filter">
+                        <button class="category-btn active" data-category="all">All</button>
+                        <button class="category-btn" data-category="main">Main Course</button>
+                        <button class="category-btn" data-category="starter">Starters</button>
+                        <button class="category-btn" data-category="bread">Breads</button>
+                        <button class="category-btn" data-category="rice">Rice Dishes</button>
+                        <button class="category-btn" data-category="dessert">Desserts</button>
+                        <button class="category-btn" data-category="drink">Beverages</button>
+                    </div>
+                    
+                    <div class="dish-list">
+                        <div class="dish-item" draggable="true" data-id="1" data-category="main">
+                            <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Butter Chicken" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Butter Chicken</div>
+                            <div class="dish-desc">Tender chicken in a rich tomato and butter sauce</div>
+                            <div class="dish-price">₹320</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="2" data-category="main">
+                            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Paneer Tikka" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Paneer Tikka Masala</div>
+                            <div class="dish-desc">Grilled cottage cheese in spicy tomato gravy</div>
+                            <div class="dish-price">₹280</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="3" data-category="starter">
+                            <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Samosa" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Vegetable Samosa</div>
+                            <div class="dish-desc">Crispy pastry filled with spiced potatoes and peas</div>
+                            <div class="dish-price">₹120</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="4" data-category="bread">
+                            <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Naan" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Garlic Naan</div>
+                            <div class="dish-desc">Soft leavened bread topped with garlic and butter</div>
+                            <div class="dish-price">₹80</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="5" data-category="rice">
+                            <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Biryani" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Vegetable Biryani</div>
+                            <div class="dish-desc">Fragrant basmati rice cooked with vegetables and spices</div>
+                            <div class="dish-price">₹220</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="6" data-category="dessert">
+                            <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Gulab Jamun" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Gulab Jamun</div>
+                            <div class="dish-desc">Soft milk dumplings soaked in sweet rose-flavored syrup</div>
+                            <div class="dish-price">₹150</div>
+                        </div>
+                        <div class="dish-item" draggable="true" data-id="7" data-category="drink">
+                            <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Lassi" class="dish-image">
+                            <div class="dish-name"><span class="veg-indicator"></span>Mango Lassi</div>
+                            <div class="dish-desc">Refreshing yogurt drink with sweet mango pulp</div>
+                            <div class="dish-price">₹120</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="menu-section">
+                    <h3>Your Menu Canvas</h3>
+                    <div class="menu-canvas" id="menu-canvas">
+                        <div class="empty-state">
+                            <i class="fas fa-arrow-left"></i>
+                            <p>Drag dishes here to build your menu</p>
+                        </div>
+                    </div>
+                    
+                    <div class="qr-section">
+                        <h3><i class="fas fa-qrcode"></i> QR Code for Your Digital Menu</h3>
+                        <div id="qrcode"></div>
+                        <p>Scan this QR code to view the menu on mobile devices</p>
+                        <button class="checkout-btn" id="download-qr"><i class="fas fa-download"></i> Download QR Code</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="customer">
+            <h2 class="section-title"><i class="fas fa-utensils"></i> Customer View - Order Online</h2>
+            
+            <div class="customer-view">
+                <div class="menu-display">
+                    <h3>Today's Specials</h3>
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-fire"></i> Main Courses</h4>
+                        <div class="customer-dish" data-id="1">
+                            <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Butter Chicken">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Butter Chicken</div>
+                                <div class="customer-dish-price">₹320</div>
+                                <p>Tender chicken cooked in a rich, creamy tomato and butter sauce with aromatic spices.</p>
+                                <button class="add-to-cart" data-id="1"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                        <div class="customer-dish" data-id="2">
+                            <img src="https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Paneer Tikka">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Paneer Tikka Masala</div>
+                                <div class="customer-dish-price">₹280</div>
+                                <p>Grilled cottage cheese cubes in a spicy, flavorful tomato gravy with cream and spices.</p>
+                                <button class="add-to-cart" data-id="2"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-utensil-spoon"></i> Starters & Appetizers</h4>
+                        <div class="customer-dish" data-id="3">
+                            <img src="https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Samosa">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Vegetable Samosa</div>
+                                <div class="customer-dish-price">₹120</div>
+                                <p>Crispy, golden-brown pastry filled with spiced potatoes, peas, and herbs. Served with chutney.</p>
+                                <button class="add-to-cart" data-id="3"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-bread-slice"></i> Breads</h4>
+                        <div class="customer-dish" data-id="4">
+                            <img src="https://images.unsplash.com/photo-1589301760014-d929f3979dbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Naan">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Garlic Naan</div>
+                                <div class="customer-dish-price">₹80</div>
+                                <p>Soft, leavened bread baked in a tandoor, brushed with butter and topped with fresh garlic.</p>
+                                <button class="add-to-cart" data-id="4"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-mortar-pestle"></i> Rice Dishes</h4>
+                        <div class="customer-dish" data-id="5">
+                            <img src="https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Biryani">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Vegetable Biryani</div>
+                                <div class="customer-dish-price">₹220</div>
+                                <p>Fragrant basmati rice layered with marinated vegetables and aromatic spices, cooked to perfection.</p>
+                                <button class="add-to-cart" data-id="5"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-ice-cream"></i> Desserts</h4>
+                        <div class="customer-dish" data-id="6">
+                            <img src="https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Gulab Jamun">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Gulab Jamun</div>
+                                <div class="customer-dish-price">₹150</div>
+                                <p>Soft, spongy milk dumplings soaked in sweet rose-flavored syrup, served warm.</p>
+                                <button class="add-to-cart" data-id="6"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="menu-category">
+                        <h4 class="category-title"><i class="fas fa-glass-whiskey"></i> Beverages</h4>
+                        <div class="customer-dish" data-id="7">
+                            <img src="https://images.unsplash.com/photo-1572490122747-3968b75cc699?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Lassi">
+                            <div class="customer-dish-info">
+                                <div class="customer-dish-name"><span class="veg-indicator"></span> Mango Lassi</div>
+                                <div class="customer-dish-price">₹120</div>
+                                <p>Refreshing yogurt-based drink blended with sweet mango pulp and a hint of cardamom.</p>
+                                <button class="add-to-cart" data-id="7"><i class="fas fa-cart-plus"></i> Add to Order</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="order-summary">
+                    <div class="order-header">
+                        <h3>Your Order</h3>
+                        <button class="clear-cart" id="clear-cart">Clear All</button>
+                    </div>
+                    <div id="order-items">
+                        <div class="empty-state">
+                            <i class="fas fa-shopping-cart"></i>
+                            <p>Your order is empty</p>
+                        </div>
+                    </div>
+                    <div class="order-total">
+                        <span>Total:</span>
+                        <span id="order-total">₹0</span>
+                    </div>
+                    <button class="checkout-btn" id="checkout-btn"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="orders">
+            <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Order Management</h2>
+            
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-orders">12</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pending-orders">3</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-orders">8</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₹8,540</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+            </div>
+            
+            <div class="orders-container" id="orders-container">
+                <!-- Orders will be dynamically added here -->
+            </div>
+        </div>
+        
+        <div class="tab-content" id="analytics">
+            <h2 class="section-title"><i class="fas fa-chart-bar"></i> Business Analytics</h2>
+            
+            <div class="empty-state">
+                <i class="fas fa-chart-line"></i>
+                <h3>Analytics Dashboard Coming Soon</h3>
+                <p>Track your restaurant performance with detailed analytics and insights</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Item added to cart!</span>
+    </div>
+
+    <script>
+        // Sample order data
+        const sampleOrders = [
+            {
+                id: 1001,
+                customer: "Rahul Sharma",
+                items: [
+                    { name: "Butter Chicken", price: 320, quantity: 1 },
+                    { name: "Garlic Naan", price: 80, quantity: 2 }
+                ],
+                total: 480,
+                status: "pending",
+                time: "12:30 PM"
+            },
+            {
+                id: 1002,
+                customer: "Priya Patel",
+                items: [
+                    { name: "Paneer Tikka Masala", price: 280, quantity: 1 },
+                    { name: "Vegetable Biryani", price: 220, quantity: 1 },
+                    { name: "Mango Lassi", price: 120, quantity: 1 }
+                ],
+                total: 620,
+                status: "preparing",
+                time: "12:45 PM"
+            },
+            {
+                id: 1003,
+                customer: "Amit Kumar",
+                items: [
+                    { name: "Vegetable Samosa", price: 120, quantity: 1 },
+                    { name: "Butter Chicken", price: 320, quantity: 1 },
+                    { name: "Gulab Jamun", price: 150, quantity: 1 }
+                ],
+                total: 590,
+                status: "ready",
+                time: "1:15 PM"
+            },
+            {
+                id: 1004,
+                customer: "Neha Gupta",
+                items: [
+                    { name: "Paneer Tikka Masala", price: 280, quantity: 1 },
+                    { name: "Garlic Naan", price: 80, quantity: 2 },
+                    { name: "Vegetable Biryani", price: 220, quantity: 1 }
+                ],
+                total: 660,
+                status: "completed",
+                time: "11:45 AM"
+            }
+        ];
+
+        // Dish data
+        const dishData = {
+            1: { name: "Butter Chicken", price: 320, category: "main", image: "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            2: { name: "Paneer Tikka Masala", price: 280, category: "main", image: "https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            3: { name: "Vegetable Samosa", price: 120, category: "starter", image: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            4: { name: "Garlic Naan", price: 80, category: "bread", image: "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            5: { name: "Vegetable Biryani", price: 220, category: "rice", image: "https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            6: { name: "Gulab Jamun", price: 150, category: "dessert", image: "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" },
+            7: { name: "Mango Lassi", price: 120, category: "drink", image: "https://images.unsplash.com/photo-1572490122747-3968b75cc699?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" }
+        };
+
+        // Tab switching functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tab.dataset.tab).classList.add('active');
+                
+                // If switching to orders tab, load orders
+                if (tab.dataset.tab === 'orders') {
+                    loadOrders();
+                }
+            });
+        });
+        
+        // Dish search functionality
+        document.getElementById('dish-search').addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            const dishItems = document.querySelectorAll('.dish-item');
+            
+            dishItems.forEach(item => {
+                const dishName = item.querySelector('.dish-name').textContent.toLowerCase();
+                if (dishName.includes(searchTerm)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        });
+        
+        // Category filter functionality
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                const dishItems = document.querySelectorAll('.dish-item');
+                
+                dishItems.forEach(item => {
+                    if (category === 'all' || item.dataset.category === category) {
+                        item.style.display = 'block';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        });
+        
+        // Drag and drop functionality for menu builder
+        const dishItems = document.querySelectorAll('.dish-item');
+        const menuCanvas = document.getElementById('menu-canvas');
+        
+        dishItems.forEach(item => {
+            item.addEventListener('dragstart', (e) => {
+                e.dataTransfer.setData('text/plain', item.dataset.id);
+                setTimeout(() => {
+                    item.style.opacity = '0.4';
+                }, 0);
+            });
+            
+            item.addEventListener('dragend', () => {
+                item.style.opacity = '1';
+            });
+        });
+        
+        menuCanvas.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            menuCanvas.classList.add('drag-over');
+        });
+        
+        menuCanvas.addEventListener('dragleave', () => {
+            menuCanvas.classList.remove('drag-over');
+        });
+        
+        menuCanvas.addEventListener('drop', (e) => {
+            e.preventDefault();
+            menuCanvas.classList.remove('drag-over');
+            
+            const dishId = e.dataTransfer.getData('text/plain');
+            const dishItem = document.querySelector(`.dish-item[data-id="${dishId}"]`);
+            
+            if (dishItem && !document.querySelector(`.canvas-item[data-id="${dishId}"]`)) {
+                const canvasItem = document.createElement('div');
+                canvasItem.className = 'canvas-item';
+                canvasItem.dataset.id = dishId;
+                canvasItem.innerHTML = `
+                    <img src="${dishItem.querySelector('img').src}" alt="${dishItem.querySelector('.dish-name').textContent}">
+                    <div class="canvas-item-info">
+                        <div class="dish-name">${dishItem.querySelector('.dish-name').textContent}</div>
+                        <div class="dish-price">${dishItem.querySelector('.dish-price').textContent}</div>
+                    </div>
+                    <button class="remove-btn">×</button>
+                `;
+                
+                // Remove empty state if it exists
+                const emptyState = menuCanvas.querySelector('.empty-state');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+                
+                menuCanvas.appendChild(canvasItem);
+                
+                // Add event listener to remove button
+                canvasItem.querySelector('.remove-btn').addEventListener('click', () => {
+                    canvasItem.remove();
+                    
+                    // Show empty state if no items left
+                    if (menuCanvas.children.length === 0) {
+                        const emptyState = document.createElement('div');
+                        emptyState.className = 'empty-state';
+                        emptyState.innerHTML = '<i class="fas fa-arrow-left"></i><p>Drag dishes here to build your menu</p>';
+                        menuCanvas.appendChild(emptyState);
+                    }
+                });
+                
+                // Generate QR code
+                generateQRCode();
+            }
+        });
+        
+        // Generate QR code
+        function generateQRCode() {
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = '';
+            
+            // In a real app, this would be the URL to the customer menu
+            const menuUrl = window.location.href.split('#')[0] + '#customer';
+            
+            QRCode.toCanvas(qrContainer, menuUrl, {
+                width: 200,
+                margin: 2,
+                color: {
+                    dark: '#2c3e50',
+                    light: '#ffffff'
+                }
+            }, function(error) {
+                if (error) console.error(error);
+            });
+        }
+        
+        // Download QR code
+        document.getElementById('download-qr').addEventListener('click', function() {
+            const canvas = document.querySelector('#qrcode canvas');
+            const link = document.createElement('a');
+            link.download = 'spicecraft-menu-qr.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        });
+        
+        // Initialize QR code on page load
+        window.addEventListener('load', generateQRCode);
+        
+        // Customer ordering functionality
+        const orderItems = document.getElementById('order-items');
+        const orderTotal = document.getElementById('order-total');
+        let cart = [];
+        
+        document.querySelectorAll('.add-to-cart').forEach(button => {
+            button.addEventListener('click', () => {
+                const dishId = button.dataset.id;
+                const dishElement = document.querySelector(`.customer-dish[data-id="${dishId}"]`);
+                const dishName = dishElement.querySelector('.customer-dish-name').textContent;
+                const dishPrice = parseInt(dishElement.querySelector('.customer-dish-price').textContent.replace('₹', ''));
+                
+                // Check if item already in cart
+                const existingItem = cart.find(item => item.id === dishId);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id: dishId,
+                        name: dishName,
+                        price: dishPrice,
+                        quantity: 1
+                    });
+                }
+                
+                updateOrderSummary();
+                showNotification(`${dishName} added to cart!`);
+            });
+        });
+        
+        // Clear cart
+        document.getElementById('clear-cart').addEventListener('click', () => {
+            cart = [];
+            updateOrderSummary();
+            showNotification('Cart cleared!');
+        });
+        
+        function updateOrderSummary() {
+            // Clear current order items
+            orderItems.innerHTML = '';
+            
+            if (cart.length === 0) {
+                orderItems.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Your order is empty</p>
+                    </div>
+                `;
+                orderTotal.textContent = '₹0';
+                return;
+            }
+            
+            // Calculate total and display items
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const orderItem = document.createElement('div');
+                orderItem.className = 'order-item';
+                orderItem.innerHTML = `
+                    <div>
+                        <div>${item.name}</div>
+                        <div>₹${item.price} × ${item.quantity}</div>
+                    </div>
+                    <div class="item-controls">
+                        <button class="quantity-btn minus" data-id="${item.id}">-</button>
+                        <span>${item.quantity}</span>
+                        <button class="quantity-btn plus" data-id="${item.id}">+</button>
+                        <div>₹${itemTotal}</div>
+                    </div>
+                `;
+                
+                orderItems.appendChild(orderItem);
+            });
+            
+            // Add event listeners to quantity buttons
+            document.querySelectorAll('.quantity-btn.minus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const item = cart.find(item => item.id === id);
+                    if (item.quantity > 1) {
+                        item.quantity -= 1;
+                    } else {
+                        cart = cart.filter(item => item.id !== id);
+                    }
+                    updateOrderSummary();
+                });
+            });
+            
+            document.querySelectorAll('.quantity-btn.plus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const id = this.dataset.id;
+                    const item = cart.find(item => item.id === id);
+                    item.quantity += 1;
+                    updateOrderSummary();
+                });
+            });
+            
+            orderTotal.textContent = `₹${total}`;
+        }
+        
+        // Checkout button
+        document.getElementById('checkout-btn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                showNotification('Your cart is empty!', 'error');
+                return;
+            }
+            
+            // Create a new order
+            const newOrder = {
+                id: Math.floor(1000 + Math.random() * 9000),
+                customer: "Walk-in Customer",
+                items: [...cart],
+                total: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),
+                status: "pending",
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+            
+            // Add to sample orders
+            sampleOrders.unshift(newOrder);
+            
+            showNotification('Order placed successfully!');
+            cart = [];
+            updateOrderSummary();
+            
+            // Update order stats
+            updateOrderStats();
+            
+            // Switch to orders tab
+            document.querySelector('.tab[data-tab="orders"]').click();
+        });
+        
+        // Load orders
+        function loadOrders() {
+            const ordersContainer = document.getElementById('orders-container');
+            ordersContainer.innerHTML = '';
+            
+            if (sampleOrders.length === 0) {
+                ordersContainer.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-clipboard-list"></i>
+                        <h3>No orders yet</h3>
+                        <p>Orders placed by customers will appear here</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            sampleOrders.forEach(order => {
+                const orderCard = document.createElement('div');
+                orderCard.className = 'order-card';
+                
+                let statusClass = '';
+                switch(order.status) {
+                    case 'pending': statusClass = 'status-pending'; break;
+                    case 'preparing': statusClass = 'status-preparing'; break;
+                    case 'ready': statusClass = 'status-ready'; break;
+                    case 'completed': statusClass = 'status-completed'; break;
+                }
+                
+                orderCard.innerHTML = `
+                    <div class="order-card-header">
+                        <div>
+                            <div><strong>Order #${order.id}</strong></div>
+                            <div>${order.customer} • ${order.time}</div>
+                        </div>
+                        <div class="order-status ${statusClass}">${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</div>
+                    </div>
+                    <div class="order-items-list">
+                        ${order.items.map(item => `
+                            <div class="order-item-small">
+                                <div>${item.name} × ${item.quantity}</div>
+                                <div>₹${item.price * item.quantity}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="order-total">
+                        <span>Total:</span>
+                        <span>₹${order.total}</span>
+                    </div>
+                    <div class="order-actions">
+                        ${order.status === 'pending' ? `
+                            <button class="action-btn accept-btn" data-id="${order.id}">Accept</button>
+                            <button class="action-btn reject-btn" data-id="${order.id}">Reject</button>
+                        ` : ''}
+                        ${order.status === 'preparing' ? `
+                            <button class="action-btn complete-btn" data-id="${order.id}">Ready</button>
+                        ` : ''}
+                        ${order.status === 'ready' ? `
+                            <button class="action-btn complete-btn" data-id="${order.id}">Complete</button>
+                        ` : ''}
+                    </div>
+                `;
+                
+                ordersContainer.appendChild(orderCard);
+            });
+            
+            // Add event listeners to action buttons
+            document.querySelectorAll('.accept-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.dataset.id);
+                    const order = sampleOrders.find(o => o.id === orderId);
+                    order.status = 'preparing';
+                    loadOrders();
+                    updateOrderStats();
+                    showNotification(`Order #${orderId} is now being prepared`);
+                });
+            });
+            
+            document.querySelectorAll('.reject-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.dataset.id);
+                    const index = sampleOrders.findIndex(o => o.id === orderId);
+                    sampleOrders.splice(index, 1);
+                    loadOrders();
+                    updateOrderStats();
+                    showNotification(`Order #${orderId} has been rejected`);
+                });
+            });
+            
+            document.querySelectorAll('.complete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const orderId = parseInt(this.dataset.id);
+                    const order = sampleOrders.find(o => o.id === orderId);
+                    
+                    if (order.status === 'preparing') {
+                        order.status = 'ready';
+                        showNotification(`Order #${orderId} is ready for pickup`);
+                    } else if (order.status === 'ready') {
+                        order.status = 'completed';
+                        showNotification(`Order #${orderId} has been completed`);
+                    }
+                    
+                    loadOrders();
+                    updateOrderStats();
+                });
+            });
+            
+            updateOrderStats();
+        }
+        
+        // Update order statistics
+        function updateOrderStats() {
+            const totalOrders = sampleOrders.length;
+            const pendingOrders = sampleOrders.filter(o => o.status === 'pending').length;
+            const completedOrders = sampleOrders.filter(o => o.status === 'completed').length;
+            
+            document.getElementById('total-orders').textContent = totalOrders;
+            document.getElementById('pending-orders').textContent = pendingOrders;
+            document.getElementById('completed-orders').textContent = completedOrders;
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const notificationText = document.getElementById('notification-text');
+            
+            notificationText.textContent = message;
+            
+            if (type === 'error') {
+                notification.style.background = 'var(--accent)';
+                notification.querySelector('i').className = 'fas fa-exclamation-circle';
+            } else {
+                notification.style.background = 'var(--success)';
+                notification.querySelector('i').className = 'fas fa-check-circle';
+            }
+            
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                
+                notification.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Initialize the page
+        window.addEventListener('load', function() {
+            generateQRCode();
+            updateOrderStats();
+        });
+    </script>
+</body>
+</html>

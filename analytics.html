@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Analytics</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils logo"></i>SpiceCraft - Analytics</h1>
+        </header>
+
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="builder.html">Menu Builder</a>
+            <a href="customer.html">Customer View</a>
+            <a href="orders.html">Order Management</a>
+            <a href="analytics.html" class="active">Analytics</a>
+        </nav>
+
+        <div class="section card">
+            <h2 class="section-title"><i class="fas fa-chart-bar"></i> Business Analytics</h2>
+            <div id="analytics-board">
+                <div class="stats-row" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-bottom:18px;">
+                    <div class="stat-card card">
+                        <div class="stat-value" id="total-orders-analytic">0</div>
+                        <div class="stat-label">Total Orders</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-value" id="pending-orders-analytic">0</div>
+                        <div class="stat-label">Pending</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-value" id="completed-orders-analytic">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="stat-value" id="revenue-analytic">₹0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:18px;">
+                    <div class="card">
+                        <h4 class="small muted">Orders by Status</h4>
+                        <canvas id="statusChart" height="240"></canvas>
+                    </div>
+                    <div class="card">
+                        <h4 class="small muted">Top Dishes (by units)</h4>
+                        <canvas id="dishesChart" height="240"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Item added to cart!</span>
+    </div>
+
+    <script src="assets/js/scripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        // Analytics rendering
+        function computeAnalytics(orders) {
+            const stats = { total: 0, pending: 0, completed: 0, revenue: 0, dishCounts: {} };
+            orders.forEach(o => {
+                stats.total += 1;
+                if (o.status === 'pending') stats.pending += 1;
+                if (o.status === 'completed') stats.completed += 1;
+                stats.revenue += Number(o.total || 0);
+                (o.items || []).forEach(it => {
+                    stats.dishCounts[it.name] = (stats.dishCounts[it.name] || 0) + (it.quantity || 1);
+                });
+            });
+            return stats;
+        }
+
+        function renderAnalytics() {
+            const orders = spicecraft.getOrders();
+            const stats = computeAnalytics(orders);
+
+            document.getElementById('total-orders-analytic').textContent = stats.total;
+            document.getElementById('pending-orders-analytic').textContent = stats.pending;
+            document.getElementById('completed-orders-analytic').textContent = stats.completed;
+            document.getElementById('revenue-analytic').textContent = '₹' + stats.revenue;
+
+            // Status chart
+            const statusCtx = document.getElementById('statusChart').getContext('2d');
+            new Chart(statusCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Pending','Preparing','Ready','Completed'],
+                    datasets: [{ data: [
+                        orders.filter(o=>o.status==='pending').length,
+                        orders.filter(o=>o.status==='preparing').length,
+                        orders.filter(o=>o.status==='ready').length,
+                        orders.filter(o=>o.status==='completed').length
+                    ], backgroundColor:['#f1c40f','#3498db','#2ecc71','#95a5a6'] }]
+                },
+                options: { responsive:true, plugins:{ legend:{ position:'bottom' } } }
+            });
+
+            // Top dishes chart
+            const dishEntries = Object.entries(stats.dishCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+            const labels = dishEntries.map(e=>e[0]);
+            const values = dishEntries.map(e=>e[1]);
+            const dishesCtx = document.getElementById('dishesChart').getContext('2d');
+            new Chart(dishesCtx, { type:'bar', data:{ labels, datasets:[{ label:'Units', data:values, backgroundColor:'#f39c12' }]}, options:{ responsive:true, plugins:{ legend:{ display:false } }, scales:{ y:{ beginAtZero:true } } } });
+        }
+
+        window.addEventListener('load', renderAnalytics);
+        document.addEventListener('spicecraft:ordersUpdated', renderAnalytics);
+    </script>
+</body>
+</html>

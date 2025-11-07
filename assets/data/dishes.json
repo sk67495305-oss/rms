@@ -1,0 +1,65 @@
+[
+  {
+    "id": 1,
+    "name": "Butter Chicken",
+    "price": 320,
+    "category": "main",
+    "image": "https://images.unsplash.com/photo-1565557623262-b51c2513a641?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Tender chicken in a rich tomato and butter sauce",
+    "veg": false
+  },
+  {
+    "id": 2,
+    "name": "Paneer Tikka Masala",
+    "price": 280,
+    "category": "main",
+    "image": "https://images.unsplash.com/photo-1585937421612-70a008356fbe?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Grilled cottage cheese in spicy tomato gravy",
+    "veg": true
+  },
+  {
+    "id": 3,
+    "name": "Vegetable Samosa",
+    "price": 120,
+    "category": "starter",
+    "image": "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Crispy pastry filled with spiced potatoes and peas",
+    "veg": true
+  },
+  {
+    "id": 4,
+    "name": "Garlic Naan",
+    "price": 80,
+    "category": "bread",
+    "image": "https://images.unsplash.com/photo-1589301760014-d929f3979dbc?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Soft leavened bread topped with garlic and butter",
+    "veg": true
+  },
+  {
+    "id": 5,
+    "name": "Vegetable Biryani",
+    "price": 220,
+    "category": "rice",
+    "image": "https://images.unsplash.com/photo-1589302168068-964664d93dc0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Fragrant basmati rice cooked with vegetables and spices",
+    "veg": true
+  },
+  {
+    "id": 6,
+    "name": "Gulab Jamun",
+    "price": 150,
+    "category": "dessert",
+    "image": "https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Soft milk dumplings soaked in sweet rose-flavored syrup",
+    "veg": true
+  },
+  {
+    "id": 7,
+    "name": "Mango Lassi",
+    "price": 120,
+    "category": "drink",
+    "image": "https://images.unsplash.com/photo-1572490122747-3968b75cc699?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+    "desc": "Refreshing yogurt drink with sweet mango pulp",
+    "veg": true
+  }
+]

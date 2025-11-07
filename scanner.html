@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Scan QR - SpiceCraft</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .scanner-card { max-width:900px; margin:30px auto; padding:18px; text-align:center; }
+        #reader { width:100%; height:360px; background:#111; border-radius:10px; overflow:hidden; }
+    </style>
+</head>
+<body>
+    <div class="container scanner-card card">
+        <header>
+            <h1><i class="fas fa-qrcode logo"></i>Scan QR Code</h1>
+            <p class="muted">Use your webcam to scan the QR shown by the Menu Builder</p>
+        </header>
+
+        <div id="reader"></div>
+        <div style="margin-top:12px; display:flex; gap:8px; justify-content:center;">
+            <button id="stop-btn" class="btn-ghost">Stop</button>
+            <button id="open-url" class="checkout-btn" style="display:none;">Open URL</button>
+        </div>
+
+        <p class="muted small" id="scan-result">Waiting for scan...</p>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script>
+        const resultEl = document.getElementById('scan-result');
+        const openBtn = document.getElementById('open-url');
+        let lastUrl = null;
+
+        const html5QrCode = new Html5Qrcode("reader");
+        const config = { fps: 10, qrbox: { width: 300, height: 300 } };
+
+        function onScanSuccess(decodedText, decodedResult) {
+            // decodedText is the raw string from the QR code
+            resultEl.textContent = 'Scanned: ' + decodedText;
+            lastUrl = decodedText;
+            openBtn.style.display = 'inline-flex';
+            openBtn.onclick = () => { window.location.href = lastUrl; };
+            // stop scanning after first result
+            html5QrCode.stop().then(() => {}).catch(e=>{});
+        }
+
+        function onScanFailure(error) {
+            // no-op (we show waiting state)
+        }
+
+        Html5Qrcode.getCameras().then(cameras => {
+            if (cameras && cameras.length) {
+                const cameraId = cameras[0].id;
+                html5QrCode.start(cameraId, config, onScanSuccess, onScanFailure).catch(err => {
+                    resultEl.textContent = 'Camera start error: ' + err;
+                });
+            } else {
+                resultEl.textContent = 'No camera found';
+            }
+        }).catch(err => { resultEl.textContent = 'Camera error: ' + err; });
+
+        document.getElementById('stop-btn').addEventListener('click', () => {
+            html5QrCode.stop().then(() => { resultEl.textContent = 'Scanner stopped'; }).catch(e => { resultEl.textContent = 'Stop error'; });
+        });
+    </script>
+</body>
+</html>

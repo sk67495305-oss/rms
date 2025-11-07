@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpiceCraft - Orders</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-utensils logo"></i>SpiceCraft - Order Management</h1>
+        </header>
+
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="builder.html">Menu Builder</a>
+            <a href="customer.html">Customer View</a>
+            <a href="orders.html" class="active">Order Management</a>
+            <a href="analytics.html">Analytics</a>
+        </nav>
+
+        <div class="section card">
+            <h2 class="section-title"><i class="fas fa-clipboard-list"></i> Order Management</h2>
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-orders">0</div>
+                    <div class="stat-label">Total Orders</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="pending-orders">0</div>
+                    <div class="stat-label">Pending</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-orders">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value">₹0</div>
+                    <div class="stat-label">Today's Revenue</div>
+                </div>
+            </div>
+
+            <div class="orders-container" id="orders-container"></div>
+        </div>
+    </div>
+
+    <div class="floating-notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text">Item added to cart!</span>
+    </div>
+
+    <script src="assets/js/scripts.js"></script>
+    <script>
+        function loadOrders() {
+            const ordersContainer = document.getElementById('orders-container'); ordersContainer.innerHTML = '';
+            const orders = spicecraft.getOrders() || [];
+            if (orders.length === 0) { ordersContainer.innerHTML = `<div class="empty-state"><i class="fas fa-clipboard-list"></i><h3>No orders yet</h3><p>Orders placed by customers will appear here</p></div>`; return; }
+            orders.forEach(order => {
+                const orderCard = document.createElement('div'); orderCard.className = 'order-card';
+                let statusClass = '';
+                switch(order.status) { case 'pending': statusClass = 'status-pending'; break; case 'preparing': statusClass = 'status-preparing'; break; case 'ready': statusClass = 'status-ready'; break; case 'completed': statusClass = 'status-completed'; break; }
+                orderCard.innerHTML = `
+                    <div class="order-card-header">
+                        <div>
+                            <div><strong>Order #${order.id}</strong></div>
+                            <div>${order.customer} • ${order.time}</div>
+                        </div>
+                        <div class="order-status ${statusClass}">${order.status.charAt(0).toUpperCase() + order.status.slice(1)}</div>
+                    </div>
+                    <div class="order-items-list">
+                        ${order.items.map(item => `<div class="order-item-small"><div>${item.name} × ${item.quantity}</div><div>₹${item.price * item.quantity}</div></div>`).join('')}
+                    </div>
+                    <div class="order-total"><span>Total:</span><span>₹${order.total}</span></div>
+                    <div class="order-actions">
+                        ${order.status === 'pending' ? `<button class="action-btn accept-btn" data-id="${order.id}">Accept</button><button class="action-btn reject-btn" data-id="${order.id}">Reject</button>` : ''}
+                        ${order.status === 'preparing' ? `<button class="action-btn complete-btn" data-id="${order.id}">Ready</button>` : ''}
+                        ${order.status === 'ready' ? `<button class="action-btn complete-btn" data-id="${order.id}">Complete</button>` : ''}
+                    </div>
+                `;
+                ordersContainer.appendChild(orderCard);
+            });
+
+            document.querySelectorAll('.accept-btn').forEach(btn => btn.addEventListener('click', function() { const orderId = parseInt(this.dataset.id); spicecraft.updateOrder(orderId, { status: 'preparing' }); loadOrders(); updateOrderStats(); spicecraft.showNotification(`Order #${orderId} is now being prepared`); }));
+            document.querySelectorAll('.reject-btn').forEach(btn => btn.addEventListener('click', function() { const orderId = parseInt(this.dataset.id); spicecraft.removeOrder(orderId); loadOrders(); updateOrderStats(); spicecraft.showNotification(`Order #${orderId} has been rejected`); }));
+            document.querySelectorAll('.complete-btn').forEach(btn => btn.addEventListener('click', function() { const orderId = parseInt(this.dataset.id); const orders = spicecraft.getOrders(); const order = orders.find(o=>o.id===orderId); if(!order) return; if(order.status==='preparing'){ spicecraft.updateOrder(orderId, { status: 'ready' }); spicecraft.showNotification(`Order #${orderId} is ready for pickup`); } else if(order.status==='ready'){ spicecraft.updateOrder(orderId, { status: 'completed' }); spicecraft.showNotification(`Order #${orderId} has been completed`); } loadOrders(); updateOrderStats(); }));
+            updateOrderStats();
+        }
+
+        function updateOrderStats() {
+            const orders = spicecraft.getOrders();
+            const totalOrders = orders.length;
+            const pendingOrders = orders.filter(o=>o.status==='pending').length;
+            const completedOrders = orders.filter(o=>o.status==='completed').length;
+            document.getElementById('total-orders').textContent = totalOrders;
+            document.getElementById('pending-orders').textContent = pendingOrders;
+            document.getElementById('completed-orders').textContent = completedOrders;
+        }
+
+        window.addEventListener('load', loadOrders);
+    </script>
+</body>
+</html>
